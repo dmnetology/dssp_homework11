@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+
+  <title>Задание 5. Игра на реакцию</title>
+
+  <style>
+    /*
+      Общие стили страницы.
+    */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      padding: 40px;
+      text-align: center;
+    }
+
+    /*
+      Карточка игры.
+    */
+    .game {
+      max-width: 500px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    /*
+      Сообщение с инструкцией или результатом.
+    */
+    #message {
+      font-size: 20px;
+      margin-bottom: 25px;
+      min-height: 50px;
+    }
+
+    /*
+      Кнопка реакции.
+    */
+    #reaction-button {
+      padding: 14px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #4caf50;
+      color: white;
+      cursor: pointer;
+    }
+
+    /*
+      Стиль активной кнопки при наведении.
+    */
+    #reaction-button:hover:not(:disabled) {
+      background-color: #3f9442;
+    }
+
+    /*
+      Стиль неактивной кнопки.
+    */
+    #reaction-button:disabled {
+      background-color: #999999;
+      cursor: not-allowed;
+    }
+
+    /*
+      Кнопка старта новой игры.
+    */
+    #start-button {
+      margin-top: 20px;
+      padding: 10px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: #1976d2;
+      color: white;
+      cursor: pointer;
+    }
+
+    #start-button:hover {
+      background-color: #125ca1;
+    }
+
+    #start-button:disabled {
+      background-color: #999999;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game">
+    <h1>Игра на скорость реакции</h1>
+
+    <!--
+      Здесь будут отображаться инструкции и результат.
+    -->
+    <div id="message">
+      Нажмите «Начать игру», чтобы проверить реакцию.
+    </div>
+
+    <!--
+      Основная кнопка, на которую пользователь должен нажать.
+      Изначально она отключена.
+    -->
+    <button id="reaction-button" disabled>
+      Нажми меня
+    </button>
+
+    <br>
+
+    <!--
+      Кнопка запуска игры.
+    -->
+    <button id="start-button">
+      Начать игру
+    </button>
+  </div>
+
+  <script>
+    /*
+      Получаем элементы со страницы.
+    */
+    const message = document.getElementById('message');
+    const reactionButton = document.getElementById('reaction-button');
+    const startButton = document.getElementById('start-button');
+
+    /*
+      В этой переменной будем хранить время,
+      когда кнопка стала активной.
+    */
+    let startTime = 0;
+
+    /*
+      В этой переменной будем хранить id таймера setTimeout.
+      Это полезно, если нужно будет отменить таймер.
+    */
+    let timerId = null;
+
+    /*
+      Функция getRandomDelay возвращает случайную задержку
+      от 1 до 5 секунд.
+
+      Math.random() возвращает случайное число от 0 до 1.
+      Умножаем на 4000, получаем диапазон от 0 до 4000.
+      Прибавляем 1000, получаем от 1000 до 5000 миллисекунд.
+    */
+    function getRandomDelay() {
+      return Math.floor(Math.random() * 4000) + 1000;
+    }
+
+    /*
+      Функция startGame запускает игру.
+    */
+    function startGame() {
+      /*
+        Блокируем кнопку старта, чтобы пользователь
+        не мог запустить несколько таймеров одновременно.
+      */
+      startButton.disabled = true;
+
+      /*
+        Отключаем кнопку реакции до момента случайной активации.
+      */
+      reactionButton.disabled = true;
+
+      /*
+        Сбрасываем предыдущее время.
+      */
+      startTime = 0;
+
+      /*
+        Получаем случайную задержку.
+      */
+      const delay = getRandomDelay();
+
+      /*
+        Показываем пользователю инструкцию.
+      */
+      message.textContent = `Ждите... Кнопка станет активной через случайное время.`;
+
+      console.log(`Кнопка станет активной через ${delay} мс`);
+
+      /*
+        Запускаем таймер.
+
+        Через delay миллисекунд кнопка станет активной.
+      */
+      timerId = setTimeout(() => {
+        /*
+          Делаем кнопку активной.
+        */
+        reactionButton.disabled = false;
+
+        /*
+          Запоминаем точное время активации кнопки.
+          performance.now() даёт точное время в миллисекундах.
+        */
+        startTime = performance.now();
+
+        /*
+          Меняем сообщение.
+        */
+        message.textContent = 'Жми кнопку как можно быстрее!';
+      }, delay);
+    }
+
+    /*
+      Функция handleReactionClick вызывается,
+      когда пользователь нажимает кнопку реакции.
+    */
+    function handleReactionClick() {
+      /*
+        Если startTime равен 0, значит кнопка ещё не была активирована.
+        Но в нашем коде кнопка disabled, поэтому такое почти невозможно.
+        Проверка добавлена для надёжности.
+      */
+      if (startTime === 0) {
+        message.textContent = 'Слишком рано! Дождитесь активации кнопки.';
+        return;
+      }
+
+      /*
+        Запоминаем время нажатия.
+      */
+      const clickTime = performance.now();
+
+      /*
+        Разница между временем нажатия и временем активации —
+        это скорость реакции пользователя.
+      */
+      const reactionTime = Math.round(clickTime - startTime);
+
+      /*
+        Показываем результат.
+      */
+      message.textContent = `Ваш результат: ${reactionTime} мс`;
+
+      /*
+        После нажатия снова отключаем кнопку реакции.
+      */
+      reactionButton.disabled = true;
+
+      /*
+        Разрешаем начать игру заново.
+      */
+      startButton.disabled = false;
+
+      /*
+        Сбрасываем startTime.
+      */
+      startTime = 0;
+    }
+
+    /*
+      Обработчик на кнопку старта.
+    */
+    startButton.addEventListener('click', startGame);
+
+    /*
+      Обработчик на кнопку реакции.
+    */
+    reactionButton.addEventListener('click', handleReactionClick);
+  </script>
+
+</body>
+</html>
